@@ -73,9 +73,13 @@ test('rendered homepage leads with the category, illustrative Basic Diagnosis an
   'What still needs checking: Who takes over when the first person is unavailable?'
  ]);
  await expect(page.locator('main')).not.toContainText('Schedule a free consultation');
- await expect(page.locator('a[href="/book"]')).toHaveCount(3);
+ await expect(page.locator('a[href="/book"]')).toHaveCount(5);
  await expect(page.locator('header a[href="/book"]')).toHaveText(['Schedule a free consultation']);
- await expect(page.locator('main a[href="/book"]')).toHaveText(['Book a free consultation','Book a free consultation']);
+ await expect(page.locator('main a[href="/book"]')).toHaveText(['Book a free consultation','Book a free consultation','Book a free consultation']);
+ // Phones get a sticky booking bar because the header CTA sits inside the collapsed menu.
+ const mobileBar=page.locator('.mobile-cta-bar a[href="/book"]');
+ if((page.viewportSize()?.width??1440)<=760)await expect(mobileBar).toBeVisible();
+ else await expect(mobileBar).toBeHidden();
  // The shared header CTA is only exposed to assistive technology once the responsive menu is open.
  const menu=page.locator('#public-menu-button');
  const headerCta=page.locator('header').getByRole('link',{name:'Schedule a free consultation',exact:true});

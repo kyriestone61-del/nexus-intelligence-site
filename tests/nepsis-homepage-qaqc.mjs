@@ -22,16 +22,18 @@ test('Homepage contains only approved public experience and commercial sequence'
   assert.match(html, /tabindex="-1"/);
   assert.match(html, /aria-controls="public-nav"/);
   const bookings = [...html.matchAll(/<a\b[^>]*href="\/book"[^>]*>(.*?)<\/a>/g)];
-  assert.equal(bookings.length, 3);
+  assert.equal(bookings.length, 5);
   // The shared header keeps the cross-page nav label; homepage body CTAs use the approved wording.
   const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
   const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
   assert.deepEqual([...header.matchAll(/<a\b[^>]*href="\/book"[^>]*>(.*?)<\/a>/g)].map(link => link[1]), ['Schedule a free consultation']);
   const mainBookings = [...main.matchAll(/<a\b[^>]*href="\/book"[^>]*>(.*?)<\/a>/g)].map(link => link[1]);
-  assert.deepEqual(mainBookings, ['Book a free consultation', 'Book a free consultation']);
+  assert.deepEqual(mainBookings, ['Book a free consultation', 'Book a free consultation', 'Book a free consultation']);
+  const mobileBar = html.match(/<aside class="mobile-cta-bar"[\s\S]*?<\/aside>/)[0];
+  assert.deepEqual([...mobileBar.matchAll(/<a\b[^>]*href="\/book"[^>]*>(.*?)<\/a>/g)].map(link => link[1]), ['Book a free consultation']);
   assert.doesNotMatch(main, /Schedule a free consultation/);
   const consultationLinks = [...html.matchAll(/<a\b([^>]*)>([^<]*free consultation)<\/a>/gi)];
-  assert.equal(consultationLinks.length, 3);
+  assert.equal(consultationLinks.length, 5);
   for (const [, attributes, label] of consultationLinks) assert.match(attributes, /\bhref="\/book"/, label);
 });
 
